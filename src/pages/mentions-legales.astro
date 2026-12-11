@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../data/site';
+---
+<BaseLayout
+  lang="fr"
+  title="Mentions légales & Confidentialité"
+  description="Mentions légales, transparence associative et politique zéro-cookie du site ecolecurie.fr."
+  canonicalPath="/mentions-legales/"
+>
+  <article class="card prose">
+    <h1>Mentions légales &amp; Confidentialité</h1>
+
+    <h2>1. Éditeur du site</h2>
+    <p>
+      Le site <strong>{SITE_CONFIG.domain}</strong> est un espace d'information indépendant édité bénévolement par
+      <strong>{SITE_CONFIG.associationName}</strong> ({SITE_CONFIG.city}).
+      Il n'est affilié ni à la direction du groupe scolaire, ni à l'Éducation nationale, ni à la municipalité.
+    </p>
+    <ul>
+      <li><strong>Directeur de publication :</strong> Alexandre Rodrigues</li>
+      <li><strong>Contact :</strong> <a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a></li>
+    </ul>
+
+    <h2>2. Hébergement</h2>
+    <p>
+      Site statique hébergé en France par <strong>OVHcloud SAS</strong> — 2 rue Kellermann, 59100 Roubaix, France.
+    </p>
+
+    <h2>3. Cookies et mesure d'audience</h2>
+    <p>
+      <strong>Ce site ne dépose aucun cookie</strong>, n'utilise aucun traceur publicitaire, aucun stockage local (localStorage)
+      et ne charge aucune police externe ni cadre tiers au chargement des pages. C'est pourquoi aucune bannière de consentement
+      aux cookies n'est nécessaire.
+    </p>
+    {SITE_CONFIG.goatcounterCode ? (
+      <p>
+        Pour suivre la fréquentation globale et connaître les langues les plus utiles aux familles, nous utilisons l'outil
+        européen libre <strong>GoatCounter</strong> (hébergé dans l'Union européenne), sans cookie ni suivi individuel entre sites.
+        Aucune donnée personnelle n'est vendue ni transmise à des tiers.
+      </p>
+    ) : (
+      <p>
+        Aucune mesure d'audience tierce n'est activée sur ce site.
+      </p>
+    )}
+
+    <h2>4. Liens vers des services externes</h2>
+    <p>
+      Lorsque vous cliquez sur un bouton pour signer la pétition, consulter l'agenda partagé ou ouvrir notre espace de documents,
+      vous quittez <strong>{SITE_CONFIG.domain}</strong> pour accéder à un service externe disposant de sa propre politique de
+      confidentialité.
+    </p>
+
+    <h2>5. Droit à l'image et données personnelles</h2>
+    <p>
+      Aucune photographie permettant d'identifier un enfant n'est publiée sans autorisation écrite préalable des représentants légaux.
+      Pour toute demande de rectification ou de retrait, écrivez-nous à
+      <a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a>.
+    </p>
+  </article>
+</BaseLayout>

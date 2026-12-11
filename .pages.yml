@@ -1,0 +1,217 @@
+media:
+  input: public/images/uploads
+  output: /images/uploads
+
+content:
+  - name: actualites_fr
+    label: Actualités (Français - source principale)
+    type: collection
+    path: src/content/actualites/fr
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [title, date, draft, category]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Titre de l'article
+        type: string
+        required: true
+      - name: date
+        label: Date de publication
+        type: date
+        required: true
+      - name: draft
+        label: Brouillon (visible uniquement en prévisualisation Git)
+        type: boolean
+        default: true
+      - name: category
+        label: Catégorie
+        type: select
+        options:
+          values:
+            - Mobilisation
+            - Conseil d'école
+            - Vie de l'école
+            - Informations pratiques
+        default: Mobilisation
+      - name: summary
+        label: Résumé court (affiché sur la carte d'accueil)
+        type: text
+        required: true
+      - name: body
+        label: Contenu de l'article
+        type: rich-text
+        required: true
+
+  - name: actualites_ar
+    label: Actualités (Arabe / العربية - auto ou retouche)
+    type: collection
+    path: src/content/actualites/ar
+    filename: "{year}-{month}-{day}-{primary}.md"
+    fields:
+      - { name: title, label: Titre (AR), type: string, required: true }
+      - { name: date, label: Date, type: date, required: true }
+      - { name: draft, label: Brouillon, type: boolean, default: true }
+      - { name: category, label: Catégorie (AR), type: string, default: "تعبئة" }
+      - { name: summary, label: Résumé (AR), type: text, required: true }
+      - { name: body, label: Contenu (AR), type: rich-text, required: true }
+
+  - name: actualites_en
+    label: Actualités (Anglais / English)
+    type: collection
+    path: src/content/actualites/en
+    filename: "{year}-{month}-{day}-{primary}.md"
+    fields:
+      - { name: title, label: Title (EN), type: string, required: true }
+      - { name: date, label: Date, type: date, required: true }
+      - { name: draft, label: Draft, type: boolean, default: true }
+      - { name: category, label: Category (EN), type: string, default: "Mobilization" }
+      - { name: summary, label: Summary (EN), type: text, required: true }
+      - { name: body, label: Body (EN), type: rich-text, required: true }
+
+  - name: actualites_es
+    label: Actualités (Espagnol / Español)
+    type: collection
+    path: src/content/actualites/es
+    filename: "{year}-{month}-{day}-{primary}.md"
+    fields:
+      - { name: title, label: Título (ES), type: string, required: true }
+      - { name: date, label: Fecha, type: date, required: true }
+      - { name: draft, label: Borrador, type: boolean, default: true }
+      - { name: category, label: Categoría (ES), type: string, default: "Movilización" }
+      - { name: summary, label: Resumen (ES), type: text, required: true }
+      - { name: body, label: Contenido (ES), type: rich-text, required: true }
+
+  - name: actualites_pt
+    label: Actualités (Portugais / Português)
+    type: collection
+    path: src/content/actualites/pt
+    filename: "{year}-{month}-{day}-{primary}.md"
+    fields:
+      - { name: title, label: Título (PT), type: string, required: true }
+      - { name: date, label: Data, type: date, required: true }
+      - { name: draft, label: Rascunho, type: boolean, default: true }
+      - { name: category, label: Categoria (PT), type: string, default: "Mobilização" }
+      - { name: summary, label: Resumo (PT), type: text, required: true }
+      - { name: body, label: Conteúdo (PT), type: rich-text, required: true }
+
+  - name: actualites_it
+    label: Actualités (Italien / Italiano)
+    type: collection
+    path: src/content/actualites/it
+    filename: "{year}-{month}-{day}-{primary}.md"
+    fields:
+      - { name: title, label: Titolo (IT), type: string, required: true }
+      - { name: date, label: Data, type: date, required: true }
+      - { name: draft, label: Bozza, type: boolean, default: true }
+      - { name: category, label: Categoria (IT), type: string, default: "Mobilitazione" }
+      - { name: summary, label: Riepilogo (IT), type: text, required: true }
+      - { name: body, label: Contenuto (IT), type: rich-text, required: true }
+
+  - name: actualites_de
+    label: Actualités (Allemand / Deutsch)
+    type: collection
+    path: src/content/actualites/de
+    filename: "{year}-{month}-{day}-{primary}.md"
+    fields:
+      - { name: title, label: Titel (DE), type: string, required: true }
+      - { name: date, label: Datum, type: date, required: true }
+      - { name: draft, label: Entwurf, type: boolean, default: true }
+      - { name: category, label: Kategorie (DE), type: string, default: "Mobilisierung" }
+      - { name: summary, label: Zusammenfassung (DE), type: text, required: true }
+      - { name: body, label: Inhalt (DE), type: rich-text, required: true }
+
+  - name: actualites_uk
+    label: Actualités (Ukrainien / Українська)
+    type: collection
+    path: src/content/actualites/uk
+    filename: "{year}-{month}-{day}-{primary}.md"
+    fields:
+      - { name: title, label: Заголовок (UK), type: string, required: true }
+      - { name: date, label: Дата, type: date, required: true }
+      - { name: draft, label: Чернетка, type: boolean, default: true }
+      - { name: category, label: Категорія (UK), type: string, default: "Мобілізація" }
+      - { name: summary, label: Короткий опис (UK), type: text, required: true }
+      - { name: body, label: Текст (UK), type: rich-text, required: true }
+
+  - name: actualites_ru
+    label: Actualités (Russe / Русский)
+    type: collection
+    path: src/content/actualites/ru
+    filename: "{year}-{month}-{day}-{primary}.md"
+    fields:
+      - { name: title, label: Заголовок (RU), type: string, required: true }
+      - { name: date, label: Дата, type: date, required: true }
+      - { name: draft, label: Черновик, type: boolean, default: true }
+      - { name: category, label: Категория (RU), type: string, default: "Мобилизация" }
+      - { name: summary, label: Краткое описание (RU), type: text, required: true }
+      - { name: body, label: Текст (RU), type: rich-text, required: true }
+
+  - name: actualites_tr
+    label: Actualités (Turc / Türkçe)
+    type: collection
+    path: src/content/actualites/tr
+    filename: "{year}-{month}-{day}-{primary}.md"
+    fields:
+      - { name: title, label: Başlık (TR), type: string, required: true }
+      - { name: date, label: Tarih, type: date, required: true }
+      - { name: draft, label: Taslak, type: boolean, default: true }
+      - { name: category, label: Kategori (TR), type: string, default: "Seferberlik" }
+      - { name: summary, label: Özet (TR), type: text, required: true }
+      - { name: body, label: İçerik (TR), type: rich-text, required: true }
+
+  - name: actualites_nl
+    label: Actualités (Néerlandais / Nederlands)
+    type: collection
+    path: src/content/actualites/nl
+    filename: "{year}-{month}-{day}-{primary}.md"
+    fields:
+      - { name: title, label: Titel (NL), type: string, required: true }
+      - { name: date, label: Datum, type: date, required: true }
+      - { name: draft, label: Concept, type: boolean, default: true }
+      - { name: category, label: Categorie (NL), type: string, default: "Mobilisatie" }
+      - { name: summary, label: Samenvatting (NL), type: text, required: true }
+      - { name: body, label: Inhoud (NL), type: rich-text, required: true }
+
+  - name: actualites_ro
+    label: Actualités (Roumain / Română)
+    type: collection
+    path: src/content/actualites/ro
+    filename: "{year}-{month}-{day}-{primary}.md"
+    fields:
+      - { name: title, label: Titlu (RO), type: string, required: true }
+      - { name: date, label: Data, type: date, required: true }
+      - { name: draft, label: Ciornă, type: boolean, default: true }
+      - { name: category, label: Categorie (RO), type: string, default: "Mobilizare" }
+      - { name: summary, label: Rezumat (RO), type: text, required: true }
+      - { name: body, label: Conținut (RO), type: rich-text, required: true }
+
+  - name: actualites_pl
+    label: Actualités (Polonais / Polski)
+    type: collection
+    path: src/content/actualites/pl
+    filename: "{year}-{month}-{day}-{primary}.md"
+    fields:
+      - { name: title, label: Tytuł (PL), type: string, required: true }
+      - { name: date, label: Data, type: date, required: true }
+      - { name: draft, label: Szkic, type: boolean, default: true }
+      - { name: category, label: Kategoria (PL), type: string, default: "Mobilizacja" }
+      - { name: summary, label: Podsumowanie (PL), type: text, required: true }
+      - { name: body, label: Treść (PL), type: rich-text, required: true }
+
+  - name: actualites_bg
+    label: Actualités (Bulgare / Български)
+    type: collection
+    path: src/content/actualites/bg
+    filename: "{year}-{month}-{day}-{primary}.md"
+    fields:
+      - { name: title, label: Заглавие (BG), type: string, required: true }
+      - { name: date, label: Дата, type: date, required: true }
+      - { name: draft, label: Чернова, type: boolean, default: true }
+      - { name: category, label: Категория (BG), type: string, default: "Мобилизация" }
+      - { name: summary, label: Резюме (BG), type: text, required: true }
+      - { name: body, label: Съдържание (BG), type: rich-text, required: true }

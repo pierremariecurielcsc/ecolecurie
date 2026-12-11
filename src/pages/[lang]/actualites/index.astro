@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import NewsList from '../../../components/NewsList.astro';
+import { LANGUAGES, type Lang } from '../../../data/site';
+import { UI } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  return (Object.keys(LANGUAGES) as Lang[])
+    .filter((l) => l !== 'fr')
+    .map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+---
+<BaseLayout lang={lang} title={UI[lang].newsTitle} description={UI[lang].heroLead} canonicalPath={`/${lang}/actualites/`}>
+  <NewsList lang={lang} />
+</BaseLayout>

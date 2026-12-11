@@ -1,0 +1,8 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NewsList from '../../components/NewsList.astro';
+import { UI } from '../../i18n/ui';
+---
+<BaseLayout lang="fr" title={UI.fr.newsTitle} description={UI.fr.heroLead} canonicalPath="/actualites/">
+  <NewsList lang="fr" />
+</BaseLayout>

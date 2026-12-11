@@ -1,0 +1,37 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SHOW_DRAFTS, withBase } from '../../data/site';
+import { UI } from '../../i18n/ui';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('actualites', ({ id, data }) => id.startsWith('fr/') && (SHOW_DRAFTS || !data.draft));
+  return posts.map((entry) => {
+    const slug = entry.id.replace(/^fr\//, '');
+    return { params: { slug }, props: { entry, slug } };
+  });
+}
+
+const { entry, slug } = Astro.props;
+const { Content } = await render(entry);
+---
+<BaseLayout
+  lang="fr"
+  title={entry.data.title}
+  description={entry.data.summary}
+  canonicalPath={`/actualites/${slug}/`}
+>
+  <article class="card prose">
+    <div class="post-meta">
+      <span class="pill">{entry.data.category}</span>
+      <time datetime={entry.data.date.toISOString()}>
+        {entry.data.date.toLocaleDateString('fr', { year: 'numeric', month: 'long', day: 'numeric' })}
+      </time>
+      {entry.data.draft && <span class="pill pill-draft">BROUILLON</span>}
+    </div>
+    <h1>{entry.data.title}</h1>
+    <Content />
+    <hr class="article-divider" />
+    <a class="btn btn-soft" href={withBase('/actualites/')}>← {UI.fr.backToNews}</a>
+  </article>
+</BaseLayout>

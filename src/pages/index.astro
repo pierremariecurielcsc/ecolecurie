@@ -1,0 +1,8 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HomePage from '../components/HomePage.astro';
+import { UI } from '../i18n/ui';
+---
+<BaseLayout lang="fr" title={UI.fr.navHome} description={UI.fr.heroLead} canonicalPath="/">
+  <HomePage lang="fr" />
+</BaseLayout>

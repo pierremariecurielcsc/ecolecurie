@@ -1,0 +1,51 @@
+---
+import { withBase, type Lang } from '../data/site';
+import { UI, langPrefix } from '../i18n/ui';
+import { getPublishedPostsForLang } from '../lib/posts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = UI[lang];
+const prefix = langPrefix(lang);
+const posts = await getPublishedPostsForLang(lang);
+const hasFallback = posts.some((p) => p.isFallback);
+---
+
+<section>
+  <h1>{t.newsTitle}</h1>
+  {hasFallback && <div class="fallback-note">{t.newsFallbackNote}</div>}
+
+  {posts.length === 0 ? (
+    <div class="card">{t.newsEmpty}</div>
+  ) : (
+    <div class="grid-2">
+      {posts.map((item) => {
+        const postUrl = withBase(
+          item.isFallback
+            ? `/actualites/${item.slug}/`
+            : `${prefix}/actualites/${item.slug}/`
+        );
+        return (
+          <article class="card card-interactive post-card">
+            <div>
+              <div class="post-meta">
+                <span class="pill">{item.entry.data.category}</span>
+                <time datetime={item.entry.data.date.toISOString()}>
+                  {item.entry.data.date.toLocaleDateString(lang, { year: 'numeric', month: 'long', day: 'numeric' })}
+                </time>
+                {item.isFallback && <span class="pill">FR</span>}
+                {item.entry.data.draft && <span class="pill pill-draft">BROUILLON</span>}
+              </div>
+              <h3>{item.entry.data.title}</h3>
+              <p>{item.entry.data.summary}</p>
+            </div>
+            <a class="post-link" href={postUrl}>{t.newsReadMore} →</a>
+          </article>
+        );
+      })}
+    </div>
+  )}
+</section>

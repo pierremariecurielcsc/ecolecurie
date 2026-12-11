@@ -1,0 +1,125 @@
+---
+import '../styles/global.css';
+import { IS_PREVIEW, LANGUAGES, SITE_CONFIG, withBase, type Lang } from '../data/site';
+import { UI, langPrefix } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  canonicalPath?: string;
+}
+
+const { lang, title, description, canonicalPath = '' } = Astro.props;
+const t = UI[lang];
+const dir = LANGUAGES[lang].dir;
+const prefix = langPrefix(lang);
+const fullTitle = `${title} | ${SITE_CONFIG.shortTitle} (${SITE_CONFIG.city})`;
+
+const langSuggestions = Object.fromEntries(
+  (Object.keys(LANGUAGES) as Lang[]).map((code) => [
+    code,
+    {
+      text: UI[code].langSuggestion,
+      btn: UI[code].langSuggestionBtn,
+      url: withBase(code === 'fr' ? '/' : `/${code}/`),
+    },
+  ])
+);
+---
+<!doctype html>
+<html lang={lang} dir={dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {IS_PREVIEW && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content={SITE_CONFIG.associationName} />
+    {!IS_PREVIEW && canonicalPath && (
+      <link rel="canonical" href={`https://${SITE_CONFIG.domain}${canonicalPath}`} />
+    )}
+    {!IS_PREVIEW && SITE_CONFIG.goatcounterCode && (
+      <script
+        data-goatcounter={`https://${SITE_CONFIG.goatcounterCode}.goatcounter.com/count`}
+        async
+        src="https://gc.zgo.at/count.js"
+      ></script>
+    )}
+  </head>
+  <body>
+    {IS_PREVIEW && (
+      <div class="preview-bar">
+        <div class="container">
+          MODE PRÉVISUALISATION (BROUILLON) — Vérifiez les articles et traductions avant de fusionner vers main (OVH).
+        </div>
+      </div>
+    )}
+
+    <div class="transparency-bar">
+      <div class="container">{t.transparencyBanner}</div>
+    </div>
+
+    <div
+      id="lang-banner"
+      class="lang-banner"
+      role="region"
+      aria-label="Language suggestion"
+      data-current-lang={lang}
+    >
+      <div class="container lang-banner-inner">
+        <span id="lang-banner-text"></span>
+        <a id="lang-banner-link" class="lang-banner-btn" href={withBase('/')}></a>
+        <button id="lang-banner-close" class="lang-banner-close" type="button" aria-label="Close">×</button>
+      </div>
+    </div>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href={withBase(`${prefix}/`)}>
+          <span class="brand-dot" aria-hidden="true">PC</span>
+          <span>{SITE_CONFIG.shortTitle}</span>
+        </a>
+
+        <nav class="main-nav" aria-label="Navigation principale">
+          <a href={withBase(`${prefix}/`)}>{t.navHome}</a>
+          <a href={withBase(`${prefix}/actualites/`)}>{t.navNews}</a>
+          <a href={withBase(`${prefix}/#agir`)}>{t.navActions}</a>
+          <a href={withBase('/mentions-legales/')}>{t.navLegal}</a>
+
+          <select id="lang-select" class="lang-select" aria-label="Choisir la langue">
+            {(Object.keys(LANGUAGES) as Lang[]).map((code) => (
+              <option value={withBase(code === 'fr' ? '/' : `/${code}/`)} selected={code === lang}>
+                {LANGUAGES[code].nativeName}
+              </option>
+            ))}
+          </select>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="container">
+        <slot />
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>{t.footerNotice}</div>
+        <div>{t.footerZeroCookie}</div>
+        <div class="footer-links">
+          <a href={withBase('/mentions-legales/')}>{t.navLegal}</a>
+          <a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a>
+        </div>
+      </div>
+    </footer>
+
+    <script id="lang-suggestions-data" type="application/json" set:html={JSON.stringify(langSuggestions)}></script>
+    <script defer src={withBase('/js/site.js')}></script>
+  </body>
+</html>

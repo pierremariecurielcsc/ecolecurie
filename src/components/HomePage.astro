@@ -1,0 +1,201 @@
+---
+import { SITE_CONFIG, withBase, type Lang } from '../data/site';
+import { UI, langPrefix } from '../i18n/ui';
+import { getPublishedPostsForLang } from '../lib/posts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = UI[lang];
+const prefix = langPrefix(lang);
+const posts = (await getPublishedPostsForLang(lang)).slice(0, 3);
+const hasFallback = posts.some((p) => p.isFallback);
+const petitionUrl = SITE_CONFIG.petitionUrls[lang] || SITE_CONFIG.petitionUrls.fr;
+---
+
+<section class="card hero-card">
+  <span class="badge-alert">{t.alertBadge}</span>
+  <h1>{t.heroTitle}</h1>
+  <p class="hero-lead">{t.heroLead}</p>
+  <div class="btn-group">
+    <a class="btn btn-primary" href={petitionUrl} target="_blank" rel="noopener noreferrer">
+      {t.ctaPetition}
+    </a>
+    <a class="btn btn-secondary" href={SITE_CONFIG.alertFormUrl} target="_blank" rel="noopener noreferrer">
+      {t.ctaAlerts}
+    </a>
+  </div>
+</section>
+
+<section>
+  <h2>{t.statsTitle}</h2>
+  <div class="grid-4">
+    <article class="card stat-card">
+      <div class="stat-value">{t.stat1Value}</div>
+      <p class="stat-label">{t.stat1Label}</p>
+    </article>
+    <article class="card stat-card">
+      <div class="stat-value">{t.stat2Value}</div>
+      <p class="stat-label">{t.stat2Label}</p>
+    </article>
+    <article class="card stat-card">
+      <div class="stat-value">{t.stat3Value}</div>
+      <p class="stat-label">{t.stat3Label}</p>
+    </article>
+    <article class="card stat-card">
+      <div class="stat-value">{t.stat4Value}</div>
+      <p class="stat-label">{t.stat4Label}</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <h2>{t.scenariosTitle}</h2>
+  <p class="section-sub">{t.scenariosSubtitle}</p>
+  <div class="card table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>{t.colScenario}</th>
+          <th>{t.colStudents}</th>
+          <th>{t.colAvg}</th>
+          <th>{t.colImpact}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>{t.rowNow}</strong></td>
+          <td>103</td>
+          <td>20,6</td>
+          <td>{t.rowNowImpact}</td>
+        </tr>
+        <tr>
+          <td>{t.row5}</td>
+          <td>89</td>
+          <td>17,8</td>
+          <td>{t.row5Impact}</td>
+        </tr>
+        <tr>
+          <td>{t.row4}</td>
+          <td>89</td>
+          <td>22,25</td>
+          <td>{t.row4Impact}</td>
+        </tr>
+        <tr class="row-danger">
+          <td><strong>{t.row3}</strong></td>
+          <td><strong>89</strong></td>
+          <td><strong>29,7</strong></td>
+          <td><strong>{t.row3Impact}</strong></td>
+        </tr>
+        <tr class="row-good">
+          <td><strong>{t.rowResect}</strong></td>
+          <td><strong>112</strong></td>
+          <td><strong>22,4</strong></td>
+          <td><strong>{t.rowResectImpact}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="agir">
+  <h2>{t.actionsTitle}</h2>
+  <div class="grid-2">
+    <article class="card card-interactive action-card">
+      <div>
+        <h3>{t.cardPetitionTitle}</h3>
+        <p>{t.cardPetitionDesc}</p>
+      </div>
+      <div>
+        <a class="btn btn-primary" href={petitionUrl} target="_blank" rel="noopener noreferrer">
+          {t.cardPetitionBtn}
+        </a>
+      </div>
+    </article>
+
+    <article class="card card-interactive action-card">
+      <div>
+        <h3>{t.cardRegisterTitle}</h3>
+        <p>{t.cardRegisterDesc}</p>
+      </div>
+      <div>
+        <a class="btn btn-soft" href={SITE_CONFIG.cityRegistrationUrl} target="_blank" rel="noopener noreferrer">
+          {t.cardRegisterBtn}
+        </a>
+      </div>
+    </article>
+
+    <article class="card card-interactive action-card">
+      <div>
+        <h3>{t.cardCalendarTitle}</h3>
+        <p>{t.cardCalendarDesc}</p>
+      </div>
+      <div class="btn-group">
+        <a class="btn btn-soft" href={SITE_CONFIG.googleCalendarUrl} target="_blank" rel="noopener noreferrer">
+          {t.cardCalendarBtn}
+        </a>
+        {SITE_CONFIG.googleCalendarSubscribeUrl && (
+          <a class="btn btn-secondary" href={SITE_CONFIG.googleCalendarSubscribeUrl} target="_blank" rel="noopener noreferrer">
+            + {t.cardCalendarSubscribeBtn}
+          </a>
+        )}
+      </div>
+    </article>
+
+    {SITE_CONFIG.googleDriveUrl && (
+      <article class="card card-interactive action-card">
+        <div>
+          <h3>{t.cardDriveTitle}</h3>
+          <p>{t.cardDriveDesc}</p>
+        </div>
+        <div>
+          <a class="btn btn-soft" href={SITE_CONFIG.googleDriveUrl} target="_blank" rel="noopener noreferrer">
+            {t.cardDriveBtn}
+          </a>
+        </div>
+      </article>
+    )}
+  </div>
+</section>
+
+<section>
+  <div class="section-header-row">
+    <h2>{t.newsTitle}</h2>
+    <a href={withBase(`${prefix}/actualites/`)}>{t.newsAll} →</a>
+  </div>
+
+  {hasFallback && <div class="fallback-note">{t.newsFallbackNote}</div>}
+
+  {posts.length === 0 ? (
+    <div class="card">{t.newsEmpty}</div>
+  ) : (
+    <div class="grid-3">
+      {posts.map((item) => {
+        const postUrl = withBase(
+          item.isFallback
+            ? `/actualites/${item.slug}/`
+            : `${prefix}/actualites/${item.slug}/`
+        );
+        return (
+          <article class="card card-interactive post-card">
+            <div>
+              <div class="post-meta">
+                <span class="pill">{item.entry.data.category}</span>
+                <time datetime={item.entry.data.date.toISOString()}>
+                  {item.entry.data.date.toLocaleDateString(lang, { year: 'numeric', month: 'short', day: 'numeric' })}
+                </time>
+                {item.isFallback && <span class="pill">FR</span>}
+                {item.entry.data.draft && <span class="pill pill-draft">BROUILLON</span>}
+              </div>
+              <h3>{item.entry.data.title}</h3>
+              <p>{item.entry.data.summary}</p>
+            </div>
+            <a class="post-link" href={postUrl}>{t.newsReadMore} →</a>
+          </article>
+        );
+      })}
+    </div>
+  )}
+</section>

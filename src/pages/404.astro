@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../data/site';
+import { UI } from '../i18n/ui';
+---
+<BaseLayout
+  lang="fr"
+  title="Page introuvable"
+  description="Cette page n'existe pas ou a été déplacée."
+>
+  <section class="card not-found-card">
+    <h1>Page introuvable (404)</h1>
+    <p class="section-sub">Le lien suivi n'existe plus ou comporte une erreur.</p>
+    <a class="btn btn-primary" href={withBase('/')}>{UI.fr.backToHome}</a>
+  </section>
+</BaseLayout>

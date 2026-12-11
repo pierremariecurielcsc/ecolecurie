@@ -1,0 +1,96 @@
+name: Production — Déploiement sécurisé vers OVH (100 Mo SFTP)
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: "ovh-production"
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy-ovh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer la branche main (production)
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Installer les dépendances
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Contrôle sécurité + Build Astro PRODUCTION (sans brouillons)
+        env:
+          SHOW_DRAFTS: "false"
+          PREVIEW_MODE: "false"
+          ASTRO_SITE: "https://ecolecurie.fr"
+          ASTRO_BASE: "/"
+        run: npm run build
+
+      - name: Vérifier le quota OVH (< 80 Mo par sécurité)
+        run: |
+          SIZE_KB=$(du -sk dist | cut -f1)
+          echo "Taille du dossier dist : ${SIZE_KB} Ko"
+          if [ "$SIZE_KB" -gt 81920 ]; then
+            echo "ERREUR : Le site dépasse 80 Mo. Compressez les images ou déplacez-les sur Google Drive."
+            exit 1
+          fi
+
+      - name: Installer lftp
+        run: sudo apt-get update && sudo apt-get install -y lftp
+
+      - name: Synchroniser vers OVH Free 100M via SFTP sécurisé
+        env:
+          SFTP_HOST: ${{ secrets.OVH_SFTP_HOST }}
+          SFTP_USER: ${{ secrets.OVH_SFTP_USER }}
+          SFTP_PASS: ${{ secrets.OVH_SFTP_PASS }}
+          SFTP_KNOWN_HOSTS: ${{ secrets.OVH_SFTP_KNOWN_HOSTS }}
+          REMOTE_DIR: ${{ secrets.OVH_REMOTE_DIR || 'www' }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          AUTO_CONFIRM="yes"
+          if [ -n "$SFTP_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$SFTP_KNOWN_HOSTS" > ~/.ssh/known_hosts
+            chmod 600 ~/.ssh/known_hosts
+            AUTO_CONFIRM="no"
+            echo "🔒 Vérification stricte de l'empreinte SSH OVH activée."
+          else
+            echo "⚠️ Astuce sécurité : ajoutez le secret OVH_SFTP_KNOWN_HOSTS (obtenu via ssh-keyscan) pour activer la vérification stricte d'hôte."
+          fi
+
+          # Génération sécurisée du script lftp (fichier temporaire 0600, échappement des caractères spéciaux)
+          SCRIPT_FILE=$(mktemp)
+          chmod 600 "$SCRIPT_FILE"
+          trap 'rm -f "$SCRIPT_FILE"' EXIT
+
+          AUTO_CONFIRM="$AUTO_CONFIRM" SCRIPT_FILE="$SCRIPT_FILE" node -e '
+            const fs = require("node:fs");
+            const esc = (v) => String(v || "").replace(/\\/g, "\\\\").replace(/"/g, "\\\"");
+            const lines = [
+              `set sftp:auto-confirm ${process.env.AUTO_CONFIRM}`,
+              "set net:max-retries 3",
+              "set net:timeout 20",
+              `open -u "${esc(process.env.SFTP_USER)}","${esc(process.env.SFTP_PASS)}" sftp://${process.env.SFTP_HOST}:22`,
+              `mirror --reverse --delete --verbose --parallel=2 --exclude-glob .git* dist/ "${esc(process.env.REMOTE_DIR)}"`,
+              "bye",
+            ];
+            fs.writeFileSync(process.env.SCRIPT_FILE, lines.join("\n") + "\n", { mode: 0o600 });
+          '
+
+          lftp -f "$SCRIPT_FILE"

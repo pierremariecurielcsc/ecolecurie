@@ -1,0 +1,9 @@
+dist/
+.astro/
+node_modules/
+.env
+.env.*
+.DS_Store
+GEMINI.md
+*.zip
+avatar-gmail-curie.jpg

@@ -1,0 +1,38 @@
+RewriteEngine On
+
+# Forcer HTTPS et rediriger www.ecolecurie.fr vers ecolecurie.fr
+RewriteCond %{HTTPS} !=on [OR]
+RewriteCond %{HTTP_HOST} ^www\.ecolecurie\.fr$ [NC]
+RewriteRule ^ https://ecolecurie.fr%{REQUEST_URI} [L,R=301]
+
+# Bloquer l'accès aux fichiers cachés (.htaccess, .git, etc.)
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+
+# Désactiver le listage des répertoires
+Options -Indexes
+
+# Page d'erreur 404 personnalisée (Astro génère dist/404.html)
+ErrorDocument 404 /404.html
+
+# En-têtes de sécurité renforcés (zéro JS inline -> CSP stricte)
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests;"
+</IfModule>
+
+# Mise en cache légère des ressources statiques
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+</IfModule>

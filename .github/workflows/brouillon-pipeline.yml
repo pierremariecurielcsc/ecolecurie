@@ -1,0 +1,105 @@
+name: Brouillon — Traduction auto + Prévisualisation GitHub
+
+on:
+  push:
+    branches: ["brouillon"]
+  workflow_dispatch:
+    inputs:
+      force_translate:
+        description: "Forcer la retraduction de tous les articles français"
+        type: boolean
+        default: false
+
+concurrency:
+  group: "brouillon-preview"
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  # Étape 1 : Traduire automatiquement tout article FR nouveau ou modifié (sans clé dans le Git)
+  translate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer la branche brouillon
+        uses: actions/checkout@v4
+        with:
+          ref: brouillon
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Traduire les articles français vers les 13 langues
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-4-hydrogen' }}
+          DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
+          FORCE_TRANSLATE: ${{ inputs.force_translate || 'false' }}
+        run: node scripts/translate.mjs
+
+      - name: Enregistrer les traductions sur la branche brouillon
+        run: |
+          if [ -n "$(git status --porcelain src/content/actualites)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/content/actualites
+            git commit -m "chore(i18n): traduction automatique des articles [skip ci]"
+            git push origin brouillon
+          else
+            echo "Aucune nouvelle traduction à enregistrer."
+          fi
+
+  # Étape 2 : Générer et publier l'aperçu brouillon sur GitHub Pages (avec noindex + articles brouillons visibles)
+  preview:
+    needs: translate
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Récupérer la dernière version de brouillon (incluant les traductions)
+        uses: actions/checkout@v4
+        with:
+          ref: brouillon
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Installer les dépendances
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Configurer GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Contrôle sécurité + Build Astro en mode PRÉVISUALISATION
+        env:
+          SHOW_DRAFTS: "true"
+          PREVIEW_MODE: "true"
+          ASTRO_SITE: ${{ steps.pages.outputs.origin }}
+          ASTRO_BASE: ${{ steps.pages.outputs.base_path || '/' }}
+        run: |
+          npm run build
+          # Empêcher toute indexation de l'aperçu par les moteurs de recherche
+          printf "User-agent: *\nDisallow: /\n" > dist/robots.txt
+
+      - name: Empaqueter l'aperçu
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+      - name: Déployer l'aperçu sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
